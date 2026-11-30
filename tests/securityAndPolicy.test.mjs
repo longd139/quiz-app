@@ -11,14 +11,15 @@ import { arraysEqual, renderMd } from '../src/data/storage.js';
 import { assertLocalEnvironment } from '../scripts/lib/environment-guard.mjs';
 
 describe('Password Policy Validation', () => {
-  it('Từ chối mật khẩu quá ngắn hoặc thiếu độ phức tạp', () => {
-    assert.ok(validatePasswordStrength('1234567'));
-    assert.ok(validatePasswordStrength('abcdefgh'));
-    assert.ok(validatePasswordStrength('Abcdefgh'));
-    assert.ok(validatePasswordStrength('abcdefg1'));
+  it('Từ chối mật khẩu dưới 6 ký tự', () => {
+    assert.ok(validatePasswordStrength(''));
+    assert.ok(validatePasswordStrength('12345'));
+    assert.ok(validatePasswordStrength('abcde'));
   });
 
-  it('Chấp nhận mật khẩu đủ mạnh', () => {
+  it('Chấp nhận mật khẩu tùy ý từ 6 ký tự trở lên', () => {
+    assert.equal(validatePasswordStrength('123456'), null);
+    assert.equal(validatePasswordStrength('abcdef'), null);
     assert.equal(validatePasswordStrength('StrongPass1'), null);
     assert.equal(validatePasswordStrength('QuizApp@2026'), null);
   });

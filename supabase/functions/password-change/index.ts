@@ -14,10 +14,7 @@ function json(body: unknown, status = 200) {
 }
 
 function validatePassword(pw: string): string | null {
-  if (!pw || pw.length < 8) return 'Mật khẩu phải có ít nhất 8 ký tự.';
-  if (!/[A-Z]/.test(pw)) return 'Mật khẩu phải có ít nhất 1 chữ hoa.';
-  if (!/[a-z]/.test(pw)) return 'Mật khẩu phải có ít nhất 1 chữ thường.';
-  if (!/[0-9]/.test(pw)) return 'Mật khẩu phải có ít nhất 1 chữ số.';
+  if (!pw || pw.length < 6) return 'Mật khẩu phải có ít nhất 6 ký tự.';
   return null;
 }
 
