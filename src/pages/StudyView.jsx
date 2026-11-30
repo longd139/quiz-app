@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuiz } from '../App';
 import { getCollectionName, splitPassageAndQuestion } from '../data/storage';
+import ReadingPassageBox from '../components/ReadingPassageBox';
 
 /**
  * Document/Study view for browsing a quiz set's questions and suggested answers
@@ -221,12 +222,8 @@ export default function StudyView() {
                 )}
               </div>
 
-              {/* Passage (scrollable when long, matching Ask4Help Study layout) */}
-              {passage && (
-                <div className="max-h-72 overflow-y-auto rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 p-4 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-wrap [overflow-wrap:anywhere]">
-                  {passage}
-                </div>
-              )}
+              {/* Passage (scrollable when long, with zoom modal) */}
+              {passage && <ReadingPassageBox passage={passage} />}
 
               {/* Question Prompt */}
               <div className="flex items-start gap-3">

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuiz } from '../App';
 import { uid, arraysEqual, renderMd, splitPassageAndQuestion } from '../data/storage';
 import { recordStudyActivity } from '../data/streak';
+import ReadingPassageBox from '../components/ReadingPassageBox';
 
 export default function Practice() {
   const { data, update, showConfirm } = useQuiz();
@@ -304,15 +305,10 @@ export default function Practice() {
           return (
             <>
               {passage && (
-                <div className="mb-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 p-4">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                    Đoạn văn / Bài đọc
-                  </div>
-                  <div
-                    className="max-h-64 overflow-y-auto pr-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"
-                    dangerouslySetInnerHTML={{ __html: renderMd(passage) }}
-                  />
-                </div>
+                <ReadingPassageBox
+                  htmlContent={renderMd(passage)}
+                  className="mb-4"
+                />
               )}
               {passage && (
                 <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5">
