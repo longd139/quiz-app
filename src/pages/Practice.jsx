@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuiz } from '../App';
-import { uid, arraysEqual, renderMd } from '../data/storage';
+import { uid, arraysEqual, renderMd, splitPassageAndQuestion } from '../data/storage';
 import { recordStudyActivity } from '../data/streak';
 
 export default function Practice() {
@@ -299,7 +299,33 @@ export default function Practice() {
       {/* Question */}
       <div key={currentIdx} className={slideFrom === 'right' ? 'slide-from-right' : 'slide-from-left'}>
         <div className="bg-white dark:bg-slate-800 rounded-xl p-5 sm:p-6 shadow-sm dark:shadow-none border border-slate-200 dark:border-slate-700 mb-5">
-        <div className="text-base sm:text-lg font-semibold mb-5 leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMd(q.prompt) }} />
+        {(() => {
+          const { passage, questionText } = splitPassageAndQuestion(q.prompt);
+          return (
+            <>
+              {passage && (
+                <div className="mb-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 p-4">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                    Đoạn văn / Bài đọc
+                  </div>
+                  <div
+                    className="max-h-64 overflow-y-auto pr-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"
+                    dangerouslySetInnerHTML={{ __html: renderMd(passage) }}
+                  />
+                </div>
+              )}
+              {passage && (
+                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5">
+                  Câu hỏi
+                </div>
+              )}
+              <div
+                className="text-base sm:text-lg font-semibold mb-5 leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: renderMd(questionText) }}
+              />
+            </>
+          );
+        })()}
         {isMulti && !showingResult && (
           <span className="text-xs text-warning-600 dark:text-warning-400 font-medium mb-3 inline-block bg-warning-50 dark:bg-warning-700/20 px-2.5 py-0.5 rounded-full">(Chọn nhiều đáp án)</span>
         )}

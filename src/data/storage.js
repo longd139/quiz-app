@@ -357,6 +357,25 @@ export function arraysEqual(a, b) {
   return a.every((v, i) => v === b[i]);
 }
 
+/**
+ * Split a combined reading-passage + question prompt into separate parts
+ * when the prompt starts with a long passage (>= 300 chars) followed by `\n\n` and the question.
+ */
+export function splitPassageAndQuestion(rawPrompt = '') {
+  const normalized = String(rawPrompt).replace(/\r\n/g, '\n');
+  const lastBreak = normalized.lastIndexOf('\n\n');
+  if (lastBreak >= 300) {
+    return {
+      passage: normalized.slice(0, lastBreak).trim(),
+      questionText: normalized.slice(lastBreak + 2).trim(),
+    };
+  }
+  return {
+    passage: '',
+    questionText: normalized.trim(),
+  };
+}
+
 export function getFilteredTests(data, collectionId) {
   if (!collectionId) return data.tests;
   return data.tests.filter(t => t.collectionId === collectionId);

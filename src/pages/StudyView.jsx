@@ -1,26 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuiz } from '../App';
-import { getCollectionName } from '../data/storage';
-
-/**
- * Split a combined reading-passage + question prompt into separate parts
- * when the prompt starts with a long passage followed by `\n\n` and the question.
- */
-function splitPassageAndQuestion(rawPrompt = '') {
-  const normalized = String(rawPrompt).replace(/\r\n/g, '\n');
-  const lastBreak = normalized.lastIndexOf('\n\n');
-  if (lastBreak >= 300) {
-    return {
-      passage: normalized.slice(0, lastBreak).trim(),
-      questionText: normalized.slice(lastBreak + 2).trim(),
-    };
-  }
-  return {
-    passage: '',
-    questionText: normalized.trim(),
-  };
-}
+import { getCollectionName, splitPassageAndQuestion } from '../data/storage';
 
 /**
  * Document/Study view for browsing a quiz set's questions and suggested answers
