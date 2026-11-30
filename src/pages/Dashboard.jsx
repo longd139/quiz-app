@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuiz } from '../App';
 import { getFilteredTests, getCollectionName, escHtml, truncate, fmtDate, normalizeQuizTerm, compareQuizTerms } from '../data/storage';
 import StreakHeatmap from '../components/StreakHeatmap';
@@ -37,7 +37,10 @@ function getSubjectCode(name = '') {
 export default function Dashboard() {
   const { data, isAdmin, update, showConfirm, showAlert } = useQuiz();
   const navigate = useNavigate();
-  const [selectedCollectionId, setSelectedCollectionId] = useState(null);
+  const location = useLocation();
+  const [selectedCollectionId, setSelectedCollectionId] = useState(
+    () => location.state?.selectedCollectionId ?? null
+  );
   const [redeemOpen, setRedeemOpen] = useState(false);
 
   const collectionCards = useMemo(() => {
@@ -131,6 +134,10 @@ export default function Dashboard() {
 
   const handlePracticeCard = (idx) => {
     navigate('/practice-setup', { state: { preSelectIdx: idx } });
+  };
+
+  const handleStudyCard = (testId) => {
+    navigate(`/study/${testId}`);
   };
 
   const handleReviewWrong = () => {
@@ -324,10 +331,11 @@ export default function Dashboard() {
                       {test.questions.length > 3 && '\n• ...'}
                     </p>
                   )}
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {isAdmin && (
                       <button onClick={() => handleEdit(idx)} className="border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 dark:bg-slate-800 transition-all text-slate-600 dark:text-slate-300 cursor-pointer">Sửa</button>
                     )}
+                    <button onClick={() => handleStudyCard(test.id)} className="border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 active:scale-95 transition-all cursor-pointer">Xem tài liệu</button>
                     <button onClick={() => handlePracticeCard(idx)} className="bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">Luyện tập</button>
                     {isAdmin && (
                       <button onClick={() => handleDelete(idx)} className="border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 dark:bg-slate-800 transition-all text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer">Xóa</button>

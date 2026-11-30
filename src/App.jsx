@@ -15,6 +15,7 @@ import ChangePasswordPage from './pages/ChangePasswordPage';
 import Dashboard from './pages/Dashboard';
 import Editor from './pages/Editor';
 import PracticeSetup from './pages/PracticeSetup';
+import StudyView from './pages/StudyView';
 import ExamSetup from './pages/ExamSetup';
 import Practice from './pages/Practice';
 import Results from './pages/Results';
@@ -228,6 +229,7 @@ function MainLayout() {
               <Route path="/editor" element={isAdmin ? <Editor /> : <Navigate to="/" replace />} />
               <Route path="/editor/:testId" element={isAdmin ? <Editor /> : <Navigate to="/" replace />} />
               <Route path="/practice-setup" element={<PracticeSetup />} />
+              <Route path="/study/:testId" element={<StudyView />} />
               <Route path="/exam-setup" element={<ExamSetup />} />
               <Route path="/practice" element={<Practice />} />
               <Route path="/results" element={<Results />} />
