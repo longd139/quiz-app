@@ -4,6 +4,25 @@ import { useQuiz } from '../App';
 import { getCollectionName } from '../data/storage';
 
 /**
+ * Split a combined reading-passage + question prompt into separate parts
+ * when the prompt starts with a long passage followed by `\n\n` and the question.
+ */
+function splitPassageAndQuestion(rawPrompt = '') {
+  const normalized = String(rawPrompt).replace(/\r\n/g, '\n');
+  const lastBreak = normalized.lastIndexOf('\n\n');
+  if (lastBreak >= 300) {
+    return {
+      passage: normalized.slice(0, lastBreak).trim(),
+      questionText: normalized.slice(lastBreak + 2).trim(),
+    };
+  }
+  return {
+    passage: '',
+    questionText: normalized.trim(),
+  };
+}
+
+/**
  * Document/Study view for browsing a quiz set's questions and suggested answers
  * without entering timed/scored practice mode.
  */
@@ -25,6 +44,10 @@ export default function StudyView() {
 
   const safeIndex = total > 0 ? Math.min(currentIndex, total - 1) : 0;
   const currentQuestion = total > 0 ? questions[safeIndex] : null;
+  const { passage, questionText } = useMemo(
+    () => splitPassageAndQuestion(currentQuestion?.prompt || ''),
+    [currentQuestion?.prompt]
+  );
   const collName = test ? getCollectionName(data.collections, test.collectionId) : '';
 
   const goPrev = useCallback(() => {
@@ -217,11 +240,21 @@ export default function StudyView() {
                 )}
               </div>
 
-              {/* Prompt / Passage */}
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5">
-                <div className="text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">
-                  {currentQuestion.prompt}
+              {/* Passage (scrollable when long, matching Ask4Help Study layout) */}
+              {passage && (
+                <div className="max-h-72 overflow-y-auto rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 p-4 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  {passage}
                 </div>
+              )}
+
+              {/* Question Prompt */}
+              <div className="flex items-start gap-3">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-[13px] font-bold text-indigo-600 dark:text-indigo-300 tabular-nums">
+                  {safeIndex + 1}
+                </span>
+                <p className="min-w-0 flex-1 whitespace-pre-wrap pt-1 text-[15px] font-medium leading-relaxed text-slate-900 dark:text-slate-100 [overflow-wrap:anywhere]">
+                  {questionText}
+                </p>
               </div>
 
               {/* Suggested Answers */}
